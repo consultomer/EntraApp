@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EntraApp | Omer Abdul Rehman</title>
+<meta name="description" content="A Flask app that signs people in with Microsoft Entra ID and picks their dashboard from the groups they belong to. Terraform creates the identity side and the hosting side together.">
+<link rel="canonical" href="https://consultomer.github.io/EntraApp/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EntraApp">
+<meta property="og:description" content="A Flask app that signs people in with Microsoft Entra ID and picks their dashboard from the groups they belong to. Terraform creates the identity side and the hosting side together.">
+<meta property="og:url" content="https://consultomer.github.io/EntraApp/">
+<link rel="icon" type="image/svg+xml" href="https://consultomer.github.io/assets/icons/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="https://consultomer.github.io/" aria-label="Omer Abdul Rehman, home">OAR</a>
+  <nav aria-label="Site"><a href="https://consultomer.github.io/#projects">All projects</a><a href="https://github.com/consultomer/EntraApp">GitHub</a></nav>
+</div></header>
+<main>
+<div class="hero"><div class="wrap">
+  <h1>EntraApp</h1>
+  <p class="lede">A Flask app that signs people in with Microsoft Entra ID and picks their dashboard from the groups they belong to. Terraform creates the identity side and the hosting side together.</p>
+  <p class="stack">Flask, MSAL, Microsoft Graph, Terraform, Azure Container Apps, GitHub Actions</p>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/consultomer/EntraApp">View source</a>
+    <a class="btn" href="https://github.com/consultomer/EntraApp/tree/main/iac">Terraform code</a>
+  </div>
+
+</div></div>
+<section><div class="wrap">
+<h2>What happens at sign-in</h2>
+<ol class="flow">
+  <li><h3>The app finds no session</h3><p>An anonymous visit to <code>/</code> goes to <code>/login</code>, which redirects to the Microsoft sign-in page.</p></li>
+  <li><h3>Entra ID sends back a code</h3><p>After sign-in, the browser returns to <code>/gettoken</code> with an authorization code.</p></li>
+  <li><h3>MSAL swaps the code for tokens</h3><p>The server does this exchange with its client secret. The user’s ID claims go into a server-side session.</p></li>
+  <li><h3>Microsoft Graph lists the groups</h3><p>A call to <code>/me/memberOf</code> returns the user’s groups, and the page shows the admin, user, client or guest view to match.</p></li>
+</ol>
+</div></section>
+<section><div class="wrap">
+<h2>What Terraform manages</h2>
+<ul class="list">
+  <li><h3>App registration</h3><p>A single-tenant app with Graph permissions to read users and groups, plus a client secret on a 180-day rotation schedule.</p></li>
+  <li><h3>Users and groups</h3><p>Test users and security groups come from two list variables, and users are assigned to groups automatically.</p></li>
+  <li><h3>Container App</h3><p>A public Container App with its own environment. The client ID and secret are passed in from the app registration.</p></li>
+  <li><h3>Registry access</h3><p>A user-assigned identity with the <code>AcrPull</code> role pulls the image, so there is no registry password to store.</p></li>
+  <li><h3>Redirect URI</h3><p>Set after the Container App exists, using the hostname Azure gave it. Sign-in works without a manual step in the portal.</p></li>
+</ul>
+</div></section>
+<section><div class="wrap">
+<h2>From push to running app</h2>
+<p>A push to <code>main</code> starts a GitHub Actions workflow that builds the Docker image, pushes it to Azure Container Registry, then runs <code>terraform plan</code> and <code>terraform apply</code>.</p>
+<p>To deploy it yourself, set your subscription, tenant and resource group in <code>iac/variables.tf</code>, then run:</p>
+<pre tabindex="0"><code>git clone https://github.com/consultomer/EntraApp.git
+cd EntraApp/iac
+az login
+terraform init
+terraform plan
+terraform apply</code></pre>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Built by <a href="https://consultomer.github.io/">Omer Abdul Rehman</a></span><span><a href="https://github.com/consultomer/EntraApp/issues">Report an issue</a></span></div></footer>
+</body>
+</html>
